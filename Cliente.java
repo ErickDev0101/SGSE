@@ -7,8 +7,6 @@ public class Cliente {
 
     public Cliente(String nome, String cpf, String endereco, double consumoMensal) {
         this.nome = nome;
-        this.cpf = cpf;
-        this.endereco = endereco;
         this.consumoMensal = consumoMensal;
     }
 
