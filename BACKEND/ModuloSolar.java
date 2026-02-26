@@ -1,3 +1,4 @@
+package BACKEND;
 public class ModuloSolar {
 
     public String nome;

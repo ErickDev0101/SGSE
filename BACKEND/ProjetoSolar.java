@@ -1,3 +1,4 @@
+package BACKEND;
 import java.util.Scanner;
 import java.text.DecimalFormat;
 
@@ -46,16 +47,27 @@ public class ProjetoSolar {
                 nivel = NivelAmbiente.NORMAL;
         }
 
-        System.out.print("Manutenção regular? (true/false): ");
-        boolean manutencao = sc.nextBoolean();
-
+        // 🔹 Criando cliente
         Cliente cliente = new Cliente(
                 nome,
                 cpf,
                 consumo,
                 estado,
                 nivel);
-        // 🔹 Módulos
+
+        // 🔹 Salvando cliente no banco
+        ClienteDAO clienteDAO = new ClienteDAO();
+        int clienteId = clienteDAO.salvar(cliente);
+
+        if (clienteId == -1) {
+            System.out.println("Erro ao salvar cliente. Encerrando...");
+            sc.close(); // Adicione isso aqui para matar o aviso de leak
+            return;
+        }
+
+        System.out.println("Cliente salvo com ID: " + clienteId);
+
+        // 🔹 Criando módulos
         ModuloSolar economico = new ModuloSolar(
                 "Economico 450W",
                 0.45, 750, 2.1,
@@ -66,10 +78,18 @@ public class ProjetoSolar {
                 0.55, 1100, 2.4,
                 0.21, 0.0055);
 
+        // 🔹 Calculando projetos
         ResultadoProjeto projetoEco = CalculadoraSolar.calcularProjeto(cliente, economico);
 
         ResultadoProjeto projetoPremium = CalculadoraSolar.calcularProjeto(cliente, premium);
 
+        // 🔹 salvar calculos dos projetos
+        SimulacaoDAO simulacaoDAO = new SimulacaoDAO();
+
+        simulacaoDAO.salvar(clienteId, "ECONOMICO", projetoEco);
+        simulacaoDAO.salvar(clienteId, "PREMIUM", projetoPremium);
+
+        // 🔹 Exibindo resultados
         System.out.println("\n===== ECONÔMICO =====");
         mostrar(projetoEco, df);
 
@@ -77,18 +97,15 @@ public class ProjetoSolar {
         mostrar(projetoPremium, df);
 
         if (projetoPremium.lucro25Anos > projetoEco.lucro25Anos) {
-
             System.out.println("\n>>> MELHOR INVESTIMENTO: PREMIUM");
         } else {
-
             System.out.println("\n>>> MELHOR INVESTIMENTO: ECONÔMICO");
         }
 
         sc.close();
     }
 
-    public static void mostrar(ResultadoProjeto r,
-            DecimalFormat df) {
+    public static void mostrar(ResultadoProjeto r, DecimalFormat df) {
 
         System.out.println("Potência: " + df.format(r.potencia) + " kWp");
         System.out.println("Placas: " + r.placas);

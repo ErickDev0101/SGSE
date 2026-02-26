@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SolarSys</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #f5af19, #f12711); height: 100vh; display: flex; align-items: center; }
+        .card { border-radius: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card shadow-lg p-4">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold">Bem-vindo</h3>
+                    <p class="text-muted">Acesse para simular seu projeto</p>
+                </div>
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label class="form-label">E-mail</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Senha</label>
+                        <input type="password" id="loginSenha" class="form-control" placeholder="******" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold mb-3">Entrar</button>
+                    <div class="text-center">
+                        <span class="small">Não tem conta?</span> 
+                        <a href="registro.html" class="small fw-bold text-decoration-none">Cadastrar-se</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            email: document.getElementById('loginEmail').value,
+            senha: document.getElementById('loginSenha').value
+        };
+
+        try {
+            const res = await fetch('http://localhost:8080/api/usuarios/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                window.location.href = 'simulacao.html';
+            } else {
+                alert("E-mail ou senha incorretos.");
+            }
+        } catch (err) {
+            alert("Erro ao conectar com o servidor Java.");
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+package BACKEND;
 public class RegiaoSolar {
 
     public static double obterHSP(String estado) {

@@ -1,3 +1,4 @@
+package BACKEND;
 public class Cliente {
 
     public String nome;

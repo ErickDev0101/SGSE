@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Configuração Regional</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .opcao { cursor: pointer; border: 2px solid #eee; transition: 0.2s; border-radius: 10px; }
+        .opcao:hover { border-color: #ffc107; }
+        .selecionado { border-color: #ffc107 !important; background-color: #fff9e6 !important; border-width: 3px; }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container py-5 text-center">
+    <h2>Condições da Região</h2>
+    <div class="row mt-4 justify-content-center">
+        <div class="col-md-4 mb-4">
+            <h5>Temperatura</h5>
+            <div class="card p-3 opcao" id="temp_QUENTE" onclick="setOpt('temp', 'QUENTE')">☀️ Muito Quente</div>
+            <div class="card p-3 opcao mt-2" id="temp_MODERADA" onclick="setOpt('temp', 'MODERADA')">☁️ Moderada</div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <h5>Nível de Poeira</h5>
+            <div class="card p-3 opcao" id="poeira_ALTA" onclick="setOpt('poeira', 'ALTA')">🌪️ Muita Poeira</div>
+            <div class="card p-3 opcao mt-2" id="poeira_BAIXA" onclick="setOpt('poeira', 'BAIXA')">🍃 Pouca Poeira</div>
+        </div>
+    </div>
+    <button onclick="finalizar()" class="btn btn-success btn-lg px-5 mt-4">FINALIZAR E SALVAR NO MYSQL</button>
+</div>
+
+<script>
+    let escolhas = { temp: '', poeira: '' };
+
+    function setOpt(cat, val) {
+        escolhas[cat] = val;
+        // Resetar cores
+        const prefixo = cat === 'temp' ? 'temp_' : 'poeira_';
+        document.querySelectorAll(`[id^="${prefixo}"]`).forEach(el => el.classList.remove('selecionado'));
+        // Selecionar atual
+        document.getElementById(prefixo + val).classList.add('selecionado');
+    }
+
+    async function finalizar() {
+        const id = localStorage.getItem('cliente_id');
+        if (!id) return alert("Erro: ID do cliente não encontrado.");
+        if (!escolhas.temp || !escolhas.poeira) return alert("Selecione todas as opções.");
+
+        try {
+            const res = await fetch(`http://localhost:8080/api/projetos/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(escolhas)
+            });
+            if (res.ok) {
+                alert("Projeto finalizado com sucesso!");
+                window.location.href = 'index.html';
+            }
+        } catch (err) {
+            alert("Erro ao conectar com o banco.");
+        }
+    }
+</script>
+</body>
+</html>
