@@ -1,20 +1,21 @@
 public class Cliente {
 
-    private String nome;
-    private String cpf;
-    private String endereco;
-    private double consumoMensal;
+    public String nome;
+    public String cpf;
+    public double consumoMensal;
+    public String estado;
+    public NivelAmbiente nivelAmbiente;
 
-    public Cliente(String nome, String cpf, String endereco, double consumoMensal) {
+    public Cliente(String nome,
+                   String cpf,
+                   double consumoMensal,
+                   String estado,
+                   NivelAmbiente nivelAmbiente) {
+
         this.nome = nome;
+        this.cpf = cpf;
         this.consumoMensal = consumoMensal;
-    }
-
-    public double getConsumoMensal() {
-        return consumoMensal;
-    }
-
-    public String getNome() {
-        return nome;
+        this.estado = estado;
+        this.nivelAmbiente = nivelAmbiente;
     }
 }
